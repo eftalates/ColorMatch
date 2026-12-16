@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ColorMatch · Fotoğraftan renk seç</title>
+  <link rel="stylesheet" href="../static/style.css">
+  <script src="../static/color-picker.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><span class="logo-mark" aria-hidden="true"></span>ColorMatch</header>
+  <main>
+    <h1>Fotoğraftan renk seç</h1>
+    <p class="intro">Bir fotoğraf aç ve rengini öğrenmek istediğin noktaya tıkla.</p>
+    <div class="workspace">
+      <section class="photo-panel" aria-label="Fotoğraf">
+        <label for="photo">Fotoğraf seç</label>
+        <input id="photo" type="file" accept="image/*" aria-describedby="photo-status">
+        <p id="photo-status" role="status">JPG, PNG veya WebP gibi bir görsel seçebilirsin.</p>
+        <div class="preview" id="preview" data-empty="true">
+          <canvas id="photo-canvas" hidden aria-label="Renk seçmek için fotoğrafa tıkla veya klavyedeki yön tuşlarını kullan" tabindex="0"></canvas>
+          <span id="marker" class="marker" aria-hidden="true" hidden></span>
+        </div>
+      </section>
+      <section class="color-panel" aria-labelledby="color-title">
+        <h2 id="color-title">Seçilen renk</h2>
+        <div id="swatch" class="swatch" aria-hidden="true"></div>
+        <dl aria-live="polite" aria-atomic="true">
+          <div><dt>HEX</dt><dd id="hex-value">—</dd></div>
+          <div><dt>RGB</dt><dd id="rgb-value">—</dd></div>
+        </dl>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
