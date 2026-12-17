@@ -6,13 +6,14 @@
   <title>ColorMatch · Fotoğraftan renk seç</title>
   <link rel="stylesheet" href="../static/style.css">
   <script src="../static/color-picker.js" defer></script>
+  <script src="../static/color-analysis.js" defer></script>
 </head>
 <body>
   <header class="site-header"><span class="logo-mark" aria-hidden="true"></span>ColorMatch</header>
   <main>
     <h1>Fotoğraftan renk seç</h1>
     <p class="intro">Bir fotoğraf aç ve rengini öğrenmek istediğin noktaya tıkla.</p>
-    <div class="workspace">
+    <div class="workspace" id="primary-picker">
       <section class="photo-panel" aria-label="Fotoğraf">
         <label for="photo">Fotoğraf seç</label>
         <input id="photo" type="file" accept="image/*" aria-describedby="photo-status">
@@ -29,8 +30,53 @@
           <div><dt>HEX</dt><dd id="hex-value">—</dd></div>
           <div><dt>RGB</dt><dd id="rgb-value">—</dd></div>
         </dl>
+        <h3>En yakın RAL Classic renkleri</h3>
+        <p class="hint">Ekran renkleri yaklaşık değerlerdir.</p>
+        <p id="ral-status" role="status">Sonuçları görmek için fotoğraftan bir renk seç.</p>
+        <ol id="ral-results" class="color-list"></ol>
       </section>
     </div>
+    <section class="photo-panel analysis-panel" aria-labelledby="analysis-title">
+      <h2 id="analysis-title">Fotoğraf analizi</h2>
+      <button id="analyze" type="button" disabled>Renkleri analiz et</button>
+      <p id="analysis-status" role="status"></p>
+      <div id="analysis-results" class="analysis-results" hidden>
+        <div>
+          <h3>Baskın renkler</h3>
+          <ul id="palette" class="color-list"></ul>
+        </div>
+        <div>
+          <h3>RGB histogramı</h3>
+          <p class="hint">Yatay eksen 0–255 kanal değeri, dikey eksen piksel sayısıdır.</p>
+          <p class="histogram-legend"><span>Kırmızı</span><span>Yeşil</span><span>Mavi</span></p>
+          <canvas id="histogram" width="640" height="230" role="img" aria-label="Kırmızı, yeşil ve mavi kanal histogramları"></canvas>
+        </div>
+      </div>
+    </section>
+    <section class="analysis-panel" aria-labelledby="compare-title">
+      <h2 id="compare-title">İki fotoğraftan renk karşılaştır</h2>
+      <p class="hint">Yukarıdaki fotoğrafta ve ikinci fotoğrafta birer nokta seç.</p>
+      <div class="workspace" id="secondary-picker">
+        <div class="photo-panel">
+          <label for="photo-second">İkinci fotoğrafı seç</label>
+          <input id="photo-second" type="file" accept="image/*" aria-describedby="photo-status-second">
+          <p id="photo-status-second" role="status">JPG, PNG veya WebP gibi bir görsel seçebilirsin.</p>
+          <div class="preview" id="preview-second" data-empty="true">
+            <canvas id="photo-canvas-second" hidden tabindex="0" aria-label="İkinci fotoğraftan renk seçmek için tıkla veya yön tuşlarını kullan"></canvas>
+            <span id="marker-second" class="marker" aria-hidden="true" hidden></span>
+          </div>
+        </div>
+        <div class="color-panel">
+          <h3>İkinci renk</h3>
+          <div id="swatch-second" class="swatch" aria-hidden="true"></div>
+          <dl aria-live="polite" aria-atomic="true">
+            <div><dt>HEX</dt><dd id="hex-value-second">—</dd></div>
+            <div><dt>RGB</dt><dd id="rgb-value-second">—</dd></div>
+          </dl>
+        </div>
+      </div>
+      <p id="compare-status" role="status">Henüz iki renk seçilmedi.</p>
+    </section>
   </main>
 </body>
 </html>

@@ -1,10 +1,10 @@
 # ColorMatch
 
-ColorMatch, bir fotoğraftan renk seçmek için geliştirilen bir görüntü işleme ödevidir. İlk sürümde bir fotoğraf açabilir, fotoğrafta bir noktayı seçebilir ve rengin RGB ve HEX kodlarını görebilirsin. Fotoğraf tarayıcıda işlenir.
+ColorMatch, fotoğraftan renk seçmek ve renkleri analiz etmek için geliştirilen bir görüntü işleme ödevidir. Renk seçimini tarayıcı, baskın renkleri ve renk farkını Flask üzerinden Python hesaplar.
 
 ## Windows'ta çalıştırma
 
-İlk sürümün renk seçme özelliğini hızlıca denemek için `templates/index.html` dosyasını tarayıcıda açabilirsin.
+`templates/index.html` dosyasını doğrudan açarak RGB ve HEX renk seçimini deneyebilirsin. Analiz, RAL eşleştirme ve karşılaştırma için Flask ile çalıştır.
 
 Flask üzerinden çalıştırmak için Python 3.10 veya üstü gerekir. Proje klasöründe PowerShell açıp şu komutları çalıştır:
 
@@ -15,6 +15,12 @@ python -m venv .venv
 ```
 
 [Uygulamayı aç](http://127.0.0.1:5000), bir fotoğraf seç ve fotoğrafta rengine bakmak istediğin noktaya tıkla. Klavyeyle fotoğrafa `Tab` tuşuyla odaklanıp yön tuşlarıyla renk seçebilirsin.
+
+## Renk analizi
+
+- **Renkleri analiz et** düğmesi, fotoğrafın tarayıcıda örneklenen piksellerini Flask'a gönderir. OpenCV K-Means ile en fazla beş baskın renk bulur. NumPy renklerin paylarını ve 256 seviyeli RGB histogramını hesaplar. Tamamen saydam pikseller hesabın dışında kalır.
+- İlk fotoğrafta bir renk seçtiğinde, CIELAB uzayındaki Öklid uzaklığına (ΔE 76) göre en yakın beş RAL Classic rengi görünür. [RAL Classic verisi](https://github.com/ieskudero/ral-colors/blob/55e9cfc3d0b333af74c56acad6bd1aeee840d83a/RAL/classic.js) yaklaşık sRGB değerleri içerir. [Veri lisansı](data/RAL-LICENSE.txt)
+- İkinci bir fotoğraf açıp her iki fotoğrafta birer nokta seçerek iki rengi karşılaştır. ΔE 76 değeri küçüldükçe renkler birbirine yaklaşır.
 
 ## Üç commitlik proje planı
 
