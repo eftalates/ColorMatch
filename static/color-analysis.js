@@ -3,6 +3,7 @@ const secondaryPicker = document.querySelector('#secondary-picker');
 const analyzeButton = document.querySelector('#analyze');
 const analysisResults = document.querySelector('#analysis-results');
 const palette = document.querySelector('#palette');
+const paletteOverview = document.querySelector('#palette-overview');
 const histogramCanvas = document.querySelector('#histogram');
 const ralResults = document.querySelector('#ral-results');
 const formatNumber = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2 });
@@ -59,7 +60,16 @@ function colorItem(hex, title, detail) {
   const info = document.createElement('span');
   info.className = 'hint';
   info.textContent = detail;
-  item.append(chip, label, info);
+  const useColor = document.createElement('button');
+  useColor.type = 'button';
+  useColor.className = 'color-action';
+  useColor.textContent = 'Boyada dene';
+  useColor.setAttribute('aria-label', `${title} rengini sanal boyamada kullan`);
+  useColor.addEventListener('click', () => {
+    document.dispatchEvent(new CustomEvent('paintcolor', { detail: hex }));
+    document.querySelector('#paint-title').scrollIntoView({ behavior: 'smooth' });
+  });
+  item.append(chip, label, useColor, info);
   return item;
 }
 
@@ -129,6 +139,12 @@ analyzeButton.addEventListener('click', () => {
 
   analysisResults.hidden = true;
   analysis.send('/api/analyze', pixels, result => {
+    paletteOverview.replaceChildren(...result.palette.map(color => {
+      const segment = document.createElement('span');
+      segment.style.backgroundColor = color.hex;
+      segment.style.flexGrow = color.percent;
+      return segment;
+    }));
     palette.replaceChildren(...result.palette.map(color =>
       colorItem(color.hex, color.hex, `%${formatNumber.format(color.percent)}`)
     ));
@@ -140,21 +156,48 @@ analyzeButton.addEventListener('click', () => {
 
 const ral = createRequest('#ral-status');
 const comparison = createRequest('#compare-status');
+const comparisonVerdict = document.querySelector('#compare-verdict');
+const comparisonDelta = document.querySelector('#compare-delta');
 let firstColor;
 let secondColor;
+const pickedColorButton = document.querySelector('#use-picked-color');
+pickedColorButton.addEventListener('click', () => {
+  if (!firstColor) return;
+  const hex = '#' + firstColor.map(channel => channel.toString(16).padStart(2, '0')).join('');
+  document.dispatchEvent(new CustomEvent('paintcolor', { detail: hex }));
+  document.querySelector('#paint-title').scrollIntoView({ behavior: 'smooth' });
+});
+
+function showComparedColor(position, rgb) {
+  const hex = rgb ? '#' + rgb.map(channel => channel.toString(16).padStart(2, '0')).join('').toUpperCase() : '';
+  document.querySelector(`#compare-${position}-swatch`).style.backgroundColor = hex;
+  document.querySelector(`#compare-${position}-hex`).textContent = hex || 'Seçilmedi';
+  document.querySelector(`#compare-${position}-rgb`).textContent = rgb ? `RGB ${rgb.join(', ')}` : '';
+}
 
 function updateComparison() {
+  showComparedColor('first', firstColor);
+  showComparedColor('second', secondColor);
+  comparisonVerdict.hidden = comparisonDelta.hidden = true;
   if (!firstColor || !secondColor) {
-    comparison.reset('Karşılaştırmak için her iki fotoğraftan bir renk seç.');
+    const missing = !firstColor && !secondColor ? 'her iki fotoğraftan' : !firstColor ? 'ilk fotoğraftan' : 'ikinci fotoğraftan';
+    comparison.reset(`Karşılaştırmak için ${missing} bir renk seç.`);
     return;
   }
-  comparison.send('/api/compare', [firstColor, secondColor], result =>
-    `İki renk arasındaki fark (ΔE 76) ${formatNumber.format(result.delta_e)}. Değer küçüldükçe renkler birbirine yaklaşır.`
-  );
+  comparison.send('/api/compare', [firstColor, secondColor], result => {
+    comparisonVerdict.textContent = result.same_rgb ? 'Aynı renk' : 'Farklı renk';
+    comparisonVerdict.dataset.same = String(result.same_rgb);
+    comparisonVerdict.hidden = false;
+    const difference = !result.same_rgb && result.delta_e === 0 ? '<0,01' : formatNumber.format(result.delta_e);
+    comparisonDelta.textContent = `ΔE 76: ${difference}. Değer küçüldükçe renkler birbirine yaklaşır.`;
+    comparisonDelta.hidden = false;
+    return result.same_rgb ? 'RGB ve HEX kodları birebir eşleşiyor.' : `${result.similarity}. RGB ve HEX kodları farklı.`;
+  });
 }
 
 primaryPicker.addEventListener('colorpick', event => {
   firstColor = event.detail;
+  pickedColorButton.disabled = !firstColor;
   ralResults.replaceChildren();
   if (firstColor) {
     ral.send('/api/ral', firstColor, results => {

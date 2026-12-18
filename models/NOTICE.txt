@@ -1,0 +1,8 @@
+PP-MobileSeg-Base (ADE20K) pretrained model, developed by PaddlePaddle/PaddleSeg.
+Upstream: https://github.com/PaddlePaddle/PaddleSeg/tree/3c4db66de1d9d59d0628ed87590b6308a2f4aa2a
+
+ONNX format conversion provided by srom5, with the original trained parameters preserved.
+Source: https://huggingface.co/srom5/pp-mobileseg-base-ade20k-onnx/tree/3d2263fef56e6e9ad46292c76df5bde354ff9261
+SHA-256: 7ce5e6dd5ca4496bab5b995dc14b6c5218d48f75c0abbb5c90093473614c033f
+
+Model and conversion are distributed under Apache License 2.0, provided in LICENSE.txt.

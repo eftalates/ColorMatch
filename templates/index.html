@@ -3,22 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ColorMatch · Fotoğraftan renk seç</title>
+  <title>ColorMatch · Renk ve boya stüdyosu</title>
   <link rel="stylesheet" href="../static/style.css">
   <script src="../static/color-picker.js" defer></script>
   <script src="../static/color-analysis.js" defer></script>
+  <script src="../static/paint-studio.js" defer></script>
 </head>
 <body>
-  <header class="site-header"><span class="logo-mark" aria-hidden="true"></span>ColorMatch</header>
+  <header class="site-header">
+    <a class="brand" href="#top"><span class="logo-mark" aria-hidden="true"></span>ColorMatch<span class="brand-dot">.</span></a>
+    <nav aria-label="Sayfa bölümleri">
+      <a href="#top">Renk seç</a><a href="#compare-title">Karşılaştır</a><a href="#analysis-title">Analiz</a><a class="nav-highlight" href="#paint-title">Sanal boya ↗</a>
+    </nav>
+  </header>
   <main>
-    <h1>Fotoğraftan renk seç</h1>
-    <p class="intro">Bir fotoğraf aç ve rengini öğrenmek istediğin noktaya tıkla.</p>
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> Görüntü işleme ve renk analizi</p>
+        <h1>Renkleri keşfet.<br><em>Duvarında dene.</em></h1>
+        <p class="intro">Bir fotoğraftan renk paleti çıkar, RAL renklerini bul ve boya seçimini kendi odanda önizle.</p>
+        <div class="hero-actions">
+          <a class="hero-button" href="#color-start">Fotoğrafla başla <span aria-hidden="true">↓</span></a>
+          <button id="demo-room" class="demo-button" type="button">Örnek odayı dene <span aria-hidden="true">↗</span></button>
+        </div>
+      </div>
+      <figure class="hero-room">
+        <img src="../static/sample-room.jpg" alt="Yeşil duvarlı, krem koltuklu ve ahşap zeminli örnek oturma odası" width="1200" height="800">
+        <figcaption><div class="hero-palette" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><span>Örnek oda</span></figcaption>
+      </figure>
+    </section>
+    <div class="section-heading" id="color-start"><h2>Fotoğraftan renk seç</h2><p>Bir fotoğraf aç, rengini öğrenmek istediğin noktaya tıkla.</p></div>
     <div class="workspace" id="primary-picker">
       <section class="photo-panel" aria-label="Fotoğraf">
         <label for="photo">Fotoğraf seç</label>
         <input id="photo" type="file" accept="image/*" aria-describedby="photo-status">
         <p id="photo-status" role="status">JPG, PNG veya WebP gibi bir görsel seçebilirsin.</p>
         <div class="preview" id="preview" data-empty="true">
+          <p class="empty-message"><span class="empty-icon" aria-hidden="true">＋</span><strong>Fotoğraf önizlemesi</strong><small>Yüklediğin görsel burada açılacak.</small></p>
           <canvas id="photo-canvas" hidden aria-label="Renk seçmek için fotoğrafa tıkla veya klavyedeki yön tuşlarını kullan" tabindex="0"></canvas>
           <span id="marker" class="marker" aria-hidden="true" hidden></span>
         </div>
@@ -30,38 +51,23 @@
           <div><dt>HEX</dt><dd id="hex-value">—</dd></div>
           <div><dt>RGB</dt><dd id="rgb-value">—</dd></div>
         </dl>
+        <button id="use-picked-color" class="button-secondary" type="button" disabled>Bu rengi boyada kullan</button>
         <h3>En yakın RAL Classic renkleri</h3>
         <p class="hint">Ekran renkleri yaklaşık değerlerdir.</p>
         <p id="ral-status" role="status">Sonuçları görmek için fotoğraftan bir renk seç.</p>
         <ol id="ral-results" class="color-list"></ol>
       </section>
     </div>
-    <section class="photo-panel analysis-panel" aria-labelledby="analysis-title">
-      <h2 id="analysis-title">Fotoğraf analizi</h2>
-      <button id="analyze" type="button" disabled>Renkleri analiz et</button>
-      <p id="analysis-status" role="status"></p>
-      <div id="analysis-results" class="analysis-results" hidden>
-        <div>
-          <h3>Baskın renkler</h3>
-          <ul id="palette" class="color-list"></ul>
-        </div>
-        <div>
-          <h3>RGB histogramı</h3>
-          <p class="hint">Yatay eksen 0–255 kanal değeri, dikey eksen piksel sayısıdır.</p>
-          <p class="histogram-legend"><span>Kırmızı</span><span>Yeşil</span><span>Mavi</span></p>
-          <canvas id="histogram" width="640" height="230" role="img" aria-label="Kırmızı, yeşil ve mavi kanal histogramları"></canvas>
-        </div>
-      </div>
-    </section>
-    <section class="analysis-panel" aria-labelledby="compare-title">
+    <section class="analysis-panel comparison-section" aria-labelledby="compare-title">
       <h2 id="compare-title">İki fotoğraftan renk karşılaştır</h2>
-      <p class="hint">Yukarıdaki fotoğrafta ve ikinci fotoğrafta birer nokta seç.</p>
+      <p class="hint">Üstteki ilk fotoğraftan ve buradaki ikinci fotoğraftan birer renk seç. Sonuç aşağıda otomatik hesaplanır.</p>
       <div class="workspace" id="secondary-picker">
         <div class="photo-panel">
           <label for="photo-second">İkinci fotoğrafı seç</label>
           <input id="photo-second" type="file" accept="image/*" aria-describedby="photo-status-second">
           <p id="photo-status-second" role="status">JPG, PNG veya WebP gibi bir görsel seçebilirsin.</p>
           <div class="preview" id="preview-second" data-empty="true">
+            <p class="empty-message"><span class="empty-icon" aria-hidden="true">＋</span><strong>İkinci fotoğraf</strong><small>Karşılaştıracağın görseli yükle.</small></p>
             <canvas id="photo-canvas-second" hidden tabindex="0" aria-label="İkinci fotoğraftan renk seçmek için tıkla veya yön tuşlarını kullan"></canvas>
             <span id="marker-second" class="marker" aria-hidden="true" hidden></span>
           </div>
@@ -75,8 +81,105 @@
           </dl>
         </div>
       </div>
-      <p id="compare-status" role="status">Henüz iki renk seçilmedi.</p>
+      <div class="comparison-card">
+        <div class="comparison-colors">
+          <div><span id="compare-first-swatch" class="comparison-swatch" aria-hidden="true"></span><div><strong>İlk renk</strong><code id="compare-first-hex">Seçilmedi</code><small id="compare-first-rgb"></small></div></div>
+          <div><span id="compare-second-swatch" class="comparison-swatch" aria-hidden="true"></span><div><strong>İkinci renk</strong><code id="compare-second-hex">Seçilmedi</code><small id="compare-second-rgb"></small></div></div>
+        </div>
+        <div class="comparison-answer">
+          <strong id="compare-verdict" hidden></strong>
+          <p id="compare-status" role="status">Henüz iki renk seçilmedi.</p>
+          <p id="compare-delta" class="hint" hidden></p>
+        </div>
+      </div>
+    </section>
+    <section class="photo-panel analysis-panel" aria-labelledby="analysis-title">
+      <div class="section-heading compact"><div><h2 id="analysis-title">Fotoğraf analizi</h2><p>İlk fotoğrafın baskın renkleri ve RGB dağılımı.</p></div><button id="analyze" type="button" disabled>Renkleri analiz et</button></div>
+      <p id="analysis-status" role="status"></p>
+      <div id="analysis-results" class="analysis-results" hidden>
+        <div>
+          <h3>Baskın renkler</h3>
+          <div id="palette-overview" class="palette-overview" aria-hidden="true"></div>
+          <ul id="palette" class="color-list"></ul>
+        </div>
+        <div>
+          <h3>RGB histogramı</h3>
+          <p class="hint">Yatay eksen 0–255 kanal değeri, dikey eksen piksel sayısıdır.</p>
+          <p class="histogram-legend"><span>Kırmızı</span><span>Yeşil</span><span>Mavi</span></p>
+          <canvas id="histogram" width="640" height="230" role="img" aria-label="Kırmızı, yeşil ve mavi kanal histogramları"></canvas>
+        </div>
+      </div>
+    </section>
+    <section class="studio analysis-panel" aria-labelledby="paint-title">
+      <div class="section-heading"><div><h2 id="paint-title">Sanal duvar boyama</h2><p>Duvarı otomatik seç veya köşelerini işaretle, yeni rengini önizle.</p></div></div>
+      <div class="studio-card">
+        <div class="studio-upload">
+          <div><label for="paint-photo">Oda fotoğrafı</label><input id="paint-photo" type="file" accept="image/*"></div>
+          <button id="use-primary-photo" type="button" class="button-secondary" disabled>İlk fotoğrafı kullan</button>
+        </div>
+        <div class="studio-views">
+          <div>
+            <h3>Orijinal · Bölge seçimi</h3>
+            <div id="paint-source-frame" class="studio-frame">
+              <p class="empty-message"><span class="empty-icon" aria-hidden="true">＋</span><strong>Oda fotoğrafı</strong><small>Fotoğrafı yükle ve duvarı otomatik ya da elle seç.</small></p>
+              <canvas id="paint-source" hidden tabindex="0" aria-label="Boyanacak duvarın köşelerini sırayla işaretle. Yön tuşları imleci hareket ettirir, Enter nokta ekler."></canvas>
+            </div>
+            <div class="studio-actions">
+              <button id="select-wall" type="button" disabled>Tüm duvarı seç</button>
+              <button id="manual-wall" type="button" class="button-secondary" disabled>Elle seç</button>
+              <button id="undo-point" type="button" class="button-secondary" disabled>Son noktayı geri al</button>
+              <button id="clear-points" type="button" class="button-secondary" disabled>Seçimi temizle</button>
+              <span id="point-count" class="hint">0 nokta</span>
+            </div>
+            <div id="mask-tools" class="mask-tools" hidden>
+              <p class="hint">Otomatik seçimi fırçayla düzeltebilirsin.</p>
+              <div class="mask-actions">
+                <button id="add-mask" type="button" class="button-secondary" aria-pressed="false">＋ Alan ekle</button>
+                <button id="remove-mask" type="button" class="button-secondary" aria-pressed="false">− Alan çıkar</button>
+                <label for="mask-brush">Fırça boyutu <input id="mask-brush" type="range" min="3" max="100" value="25"></label>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h3>Boyalı önizleme</h3>
+            <div id="paint-result-frame" class="studio-frame">
+              <p class="empty-message"><span class="empty-icon preview-icon" aria-hidden="true">◐</span><strong>Boya önizlemesi</strong><small>Rengi seçip boyayı uyguladığında sonuç burada görünecek.</small></p>
+              <img id="paint-result" alt="Sanal olarak boyanmış oda fotoğrafı" hidden>
+            </div>
+            <a id="download-paint" class="download-link" download="colormatch-boya.png" hidden>Önizlemeyi indir ↓</a>
+          </div>
+        </div>
+        <div class="paint-toolbar">
+          <div><label for="paint-color">Boya rengi</label><div class="color-control"><input id="paint-color" type="color" value="#7f9272"><output id="paint-hex" for="paint-color">#7F9272</output></div></div>
+          <p class="hint" id="wall-help">Tüm duvarı seçebilir veya en az 3 köşeyi sırayla işaretleyebilirsin.</p>
+          <button id="apply-paint" type="button" disabled>Boyayı uygula</button>
+        </div>
+        <p id="paint-status" role="status">Başlamak için bir oda fotoğrafı seç.</p>
+      </div>
+      <div class="studio-bottom">
+        <section class="photo-panel" aria-labelledby="harmony-title">
+          <div class="harmony-heading"><h2 id="harmony-title">Uyumlu renkler</h2><span class="harmony-base"><span id="harmony-base-chip" aria-hidden="true"></span><span id="harmony-base-value">#7F9272</span></span></div>
+          <p class="hint">Boya rengine göre HSV ile hesaplanır. Bir renk seçip duvarda dene.</p>
+          <p id="harmony-status" role="status"></p>
+          <div id="harmony-results" class="harmony-grid"></div>
+        </section>
+        <section class="photo-panel" aria-labelledby="amount-title">
+          <h2 id="amount-title">Boya miktarı hesapla</h2>
+          <form id="paint-calculator">
+            <div class="calculator-fields">
+              <label for="wall-area">Net alan (m²)<input id="wall-area" name="area" type="number" min="0.01" max="1000000" step="any" value="20" required></label>
+              <label for="paint-coats">Kat sayısı<input id="paint-coats" name="coats" type="number" min="1" max="10" step="1" value="2" required></label>
+              <label for="paint-coverage">Boya verimi (m²/L)<input id="paint-coverage" name="coverage" type="number" min="0.01" max="1000000" step="any" value="10" required></label>
+            </div>
+            <p class="hint">Verim değerini boya ambalajından al. Kapı ve pencereleri net alandan çıkar.</p>
+            <button type="submit">Hesapla</button>
+            <p id="amount-status" role="status"></p>
+            <div id="paint-estimate" class="estimate" hidden><span>Tahmini ihtiyaç</span><strong id="liters-value"></strong><small id="purchase-value"></small></div>
+          </form>
+        </section>
+      </div>
     </section>
   </main>
+  <footer class="site-footer"><span class="brand"><span class="logo-mark" aria-hidden="true"></span>ColorMatch<span class="brand-dot">.</span></span><span>Renk analizi ve sanal boyama</span></footer>
 </body>
 </html>

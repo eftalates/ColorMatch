@@ -38,10 +38,7 @@ function setupColorPicker(picker, suffix = '') {
     picker.dispatchEvent(new CustomEvent('colorpick', { detail: alpha ? [red, green, blue] : null }));
   }
 
-  photoInput.addEventListener('change', async () => {
-    const file = photoInput.files[0];
-    if (!file) return;
-
+  async function loadPhoto(source) {
     const currentLoad = ++loadId;
     selectedPoint = null;
     picker.dispatchEvent(new CustomEvent('photoready', { detail: false }));
@@ -55,7 +52,8 @@ function setupColorPicker(picker, suffix = '') {
     status.textContent = 'Fotoğraf açılıyor…';
 
     const image = new Image();
-    const url = URL.createObjectURL(file);
+    const isExample = typeof source === 'string';
+    const url = isExample ? source : URL.createObjectURL(source);
     try {
       image.src = url;
       await image.decode();
@@ -67,14 +65,21 @@ function setupColorPicker(picker, suffix = '') {
       canvas.hidden = false;
       preview.dataset.empty = 'false';
       picker.dispatchEvent(new CustomEvent('photoready', { detail: true }));
-      status.textContent = 'Rengini öğrenmek istediğin noktayı seç.';
+      status.textContent = isExample ? 'Örnek oda açıldı. Rengini öğrenmek istediğin noktayı seç.' : 'Rengini öğrenmek istediğin noktayı seç.';
+      return true;
     } catch {
       if (currentLoad === loadId) {
         status.textContent = 'Fotoğraf açılamadı. Başka bir JPG, PNG veya WebP dosyası seç.';
       }
     } finally {
-      URL.revokeObjectURL(url);
+      if (!isExample) URL.revokeObjectURL(url);
     }
+    return false;
+  }
+
+  photoInput.addEventListener('change', () => {
+    const file = photoInput.files[0];
+    if (file) loadPhoto(file);
   });
 
   canvas.addEventListener('click', event => {
@@ -98,7 +103,15 @@ function setupColorPicker(picker, suffix = '') {
     const step = event.shiftKey ? 10 : 1;
     showColor(selectedPoint.x + dx * step, selectedPoint.y + dy * step);
   });
+  return { loadPhoto };
 }
 
-setupColorPicker(document.querySelector('#primary-picker'));
+const firstPicker = setupColorPicker(document.querySelector('#primary-picker'));
 setupColorPicker(document.querySelector('#secondary-picker'), '-second');
+
+document.querySelector('#demo-room').addEventListener('click', async () => {
+  document.querySelector('#photo').value = '';
+  if (await firstPicker.loadPhoto('../static/sample-room.jpg')) {
+    document.querySelector('#color-start').scrollIntoView();
+  }
+});
